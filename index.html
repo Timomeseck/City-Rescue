@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1727">
+<link rel="manifest" href="manifest.json">
+<title>City Rescue</title>
+<style>
+:root{
+ --navy:#0b1727;--navy2:#12233a;--glass:rgba(9,22,38,.88);--red:#ef4c58;
+ --gold:#ffd76a;--green:#61df88;--blue:#61c8ff;--text:#f7fbff;--muted:#a9bacd;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08121f;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+#app{position:fixed;inset:0;overflow:hidden;background:#7cc5e5}
+#world{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.sky{position:absolute;inset:0;background:linear-gradient(#55b8e4 0%,#aee6f2 42%,#c9efda 43%,#8bcf78 100%)}
+.sun{position:absolute;right:8%;top:12%;width:70px;height:70px;border-radius:50%;background:#ffe89a;box-shadow:0 0 45px #fff3a877}
+.cloud{position:absolute;width:120px;height:34px;background:#ffffff88;border-radius:30px;filter:blur(.3px)}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff9;border-radius:50%}
+.cloud:before{width:48px;height:48px;left:18px;top:-20px}.cloud:after{width:62px;height:62px;left:50px;top:-30px}
+.c1{left:8%;top:15%}.c2{left:52%;top:8%;transform:scale(.7)}
+.hills{position:absolute;left:-10%;right:-10%;top:36%;height:24%;background:#74b76b;border-radius:50% 50% 0 0/65% 65% 0 0}
+.hills:after{content:"";position:absolute;left:28%;top:12%;width:65%;height:90%;background:#6bad65;border-radius:50% 50% 0 0/65% 65% 0 0}
+.ground{position:absolute;left:-10%;right:-10%;top:50%;bottom:-10%;background:linear-gradient(180deg,#8dd27b,#69b660)}
+.water{position:absolute;left:-5%;right:-5%;bottom:-5%;height:16%;background:linear-gradient(#57bad1,#3b9ebd);opacity:.95}
+.world-title{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);font-size:0}
+
+.city-grid{position:absolute;left:50%;top:56%;width:850px;height:620px;transform:translate(-50%,-50%) rotateX(56deg) rotateZ(45deg);transform-style:preserve-3d}
+.tile{position:absolute;width:62px;height:62px;border:1px solid rgba(71,151,73,.55);background:rgba(143,211,124,.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.tile.locked{background:rgba(70,80,78,.58);border-color:#5a625f}
+.tile.locked:after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;transform:rotateZ(-45deg) rotateX(-56deg);font-size:17px}
+.tile.owned{background:rgba(147,218,126,.95)}
+.tile.road{background:#626b73;border-color:#8f979d}
+.tile.road:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#e8e4ae;transform:translateX(-50%);opacity:.8}
+.tile.preview{outline:4px solid var(--green);outline-offset:-4px;background:#65d78a99}
+.tile.bad{outline:4px solid var(--red);outline-offset:-4px;background:#ef4c5899}
+.building{position:absolute;z-index:5;transform:rotateZ(-45deg) rotateX(-56deg);transform-origin:center;display:grid;place-items:center;filter:drop-shadow(0 10px 5px #25472b55)}
+.building .body{width:100%;height:100%;border-radius:8px;background:linear-gradient(145deg,#f8fbff,#cbd7e3);border:2px solid #536478;display:grid;place-items:center;font-size:31px;position:relative;box-shadow:inset 0 -7px 0 #b6c4d2}
+.building .roof{position:absolute;left:7%;right:7%;top:-10px;height:17px;border-radius:6px;background:#e94c58;border:2px solid #8e3039}
+.building .label{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) rotateZ(45deg) rotateX(56deg);background:#102238dd;border:1px solid #ffffff22;border-radius:7px;padding:3px 6px;font-size:8px;white-space:nowrap;font-weight:900;color:#fff}
+.building.busy .body{filter:grayscale(.45)}.building.busy:after{content:"";position:absolute;bottom:-24px;width:42px;height:5px;border-radius:5px;background:#102238}.building.busy .progress{position:absolute;bottom:-21px;left:50%;transform:translateX(-50%);height:3px;background:var(--green);z-index:2}
+.vehicle{position:absolute;z-index:8;font-size:28px;filter:drop-shadow(0 4px 3px #173a2d66);transition:all 2s linear;transform:rotateZ(-45deg) rotateX(-56deg)}
+
+.hud{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 11px 8px;z-index:30;display:flex;gap:7px;pointer-events:none}
+.hud>*{pointer-events:auto}.glass{background:var(--glass);border:1px solid #ffffff18;box-shadow:0 8px 28px #0004;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:17px}
+.profile{padding:9px 12px;min-width:145px}.cityname{font-size:15px;font-weight:950}.chief{font-size:10px;color:var(--muted);margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:5px}.stat{padding:9px 9px;font-size:11px;font-weight:950}.icon{width:40px;height:40px;border:0;color:#fff;font-size:19px}
+.xpbar{position:absolute;top:71px;left:12px;right:12px;height:7px;background:#102038aa;border-radius:8px;overflow:hidden;z-index:30}.xpfill{height:100%;width:12%;background:linear-gradient(90deg,#61c8ff,#63ef91);transition:.3s}
+
+.actions{position:absolute;left:11px;top:91px;z-index:25;display:flex;flex-direction:column;gap:7px}.action{border:1px solid #ffffff18;color:#fff;background:var(--glass);border-radius:13px;padding:8px 10px;font-size:10px;font-weight:900;box-shadow:0 6px 20px #0003}
+.mission-card{position:absolute;right:11px;top:91px;width:185px;z-index:25;padding:10px}.mission-card h3{margin:0 0 4px;font-size:11px}.mission-card p{margin:0;color:#b9c9d9;font-size:9px;line-height:1.35}.reward{margin-top:5px;color:var(--gold);font-size:10px;font-weight:950}.mission-card button{margin-top:7px;width:100%;border:0;border-radius:9px;background:var(--red);color:#fff;padding:7px;font-size:10px;font-weight:950}
+
+.buildbar{position:absolute;left:9px;right:9px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;padding:8px;border-radius:20px}.tabs{display:flex;gap:5px;margin-bottom:6px}.tab{flex:1;border:0;background:#20334c;color:#aab8ca;border-radius:10px;padding:7px;font-size:9px;font-weight:950}.tab.active{background:var(--red);color:#fff}.builds{display:flex;gap:7px;overflow-x:auto}.builds::-webkit-scrollbar{display:none}.buildbtn{min-width:73px;border:1px solid #ffffff12;background:#182a42;color:#fff;border-radius:12px;padding:5px 4px}.buildbtn:active{transform:scale(.95)}.buildbtn .emoji{font-size:22px}.buildbtn b{display:block;font-size:8px}.buildbtn small{color:var(--gold);font-size:8px}
+
+.toast{position:absolute;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);display:none;min-width:220px;text-align:center;padding:12px 15px;border-radius:15px;background:#0a1728ed;border:1px solid #ffffff22;box-shadow:0 16px 45px #0007;font-size:12px;font-weight:950}
+.modal{position:absolute;inset:0;z-index:100;background:#06101dcc;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px}.box{width:min(420px,95vw);background:linear-gradient(160deg,#1d304a,#0d192a);border:1px solid #ffffff18;border-radius:27px;padding:22px;box-shadow:0 30px 90px #0009}.box h1{margin:0;font-size:26px}.box h2{margin:0 0 5px;font-size:20px}.box p{color:#bac9d9;font-size:12px;line-height:1.5}.field{width:100%;border:1px solid #40536d;background:#091627;color:#fff;border-radius:13px;padding:12px;margin:5px 0;outline:none}.primary{width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(135deg,#ef4c58,#ff725d);color:#fff;font-weight:950;margin-top:8px}.secondary{width:100%;border:1px solid #ffffff1f;border-radius:14px;padding:11px;background:#1a2b42;color:#fff;font-weight:900;margin-top:7px}.steps{display:flex;gap:5px;margin:14px 0}.stepdot{height:5px;flex:1;border-radius:4px;background:#34465e}.stepdot.on{background:#63df89}
+.paper{background:#f4ead1;color:#2a241b;border-radius:3px;padding:20px;box-shadow:0 25px 70px #0009;width:min(410px,94vw);font-family:Georgia,serif;transform:rotate(-.4deg)}.paper h2{text-align:center;border-bottom:2px solid #2a241b;padding-bottom:8px;margin:0}.paper .date{text-align:center;font-size:9px;margin:6px}.paper .headline{font-size:22px;font-weight:900;line-height:1.05;margin:12px 0 7px}.paper p{font-size:13px;line-height:1.45}.paper button{border:0;background:#292319;color:#fff;border-radius:8px;padding:9px 13px;font-weight:900}
+
+@media(max-height:700px){.mission-card{display:none}.city-grid{top:59%}.buildbar{bottom:4px}.actions{top:88px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="world">
+  <div class="sky"></div><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="hills"></div><div class="ground"></div><div class="water"></div>
+  <div class="city-grid" id="grid"></div>
+</div>
+
+<div class="hud">
+ <div class="glass profile"><div class="cityname" id="cityName">City Rescue</div><div class="chief" id="chiefName">Chef: –</div></div>
+ <div class="stats">
+  <div class="glass stat">🪙 <span id="coins">2.000</span></div>
+  <div class="glass stat">⭐ <span id="level">1</span></div>
+  <button class="glass icon" id="news">📰</button>
+ </div>
+</div>
+<div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+<div class="actions">
+ <button class="action" id="landBtn">🌳 Land erweitern</button>
+ <button class="action" id="centerBtn">🎯 Stadt zentrieren</button>
+</div>
+<div class="glass mission-card">
+ <h3>🚨 AKTUELLER AUFTRAG</h3>
+ <p id="missionText">Errichte deine Rettungswache und nimm den ersten Einsatz an.</p>
+ <div class="reward">+250 🪙 · +20 ⭐</div>
+ <button id="missionBtn">Auftrag ansehen</button>
+</div>
+<div class="glass buildbar">
+ <div class="tabs"><button class="tab active">🏗️ Bauen</button><button class="tab" id="vehiclesTab">🚑 Fahrzeuge</button><button class="tab" id="cityTab">🏙️ Stadt</button></div>
+ <div class="builds" id="builds"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="startModal">
+ <div class="box">
+  <div style="font-size:38px">🚑</div>
+  <h1>City Rescue</h1>
+  <p>Baue deine eigene Einsatzstadt. Du startest mit einem kleinen Grundstück und entwickelst daraus eine moderne Rettungs-, Feuerwehr- und Sicherheitsstadt.</p>
+  <input class="field" id="cityInput" maxlength="24" placeholder="Wie soll deine Stadt heißen?">
+  <input class="field" id="chiefInput" maxlength="24" placeholder="Name des Chefs">
+  <button class="primary" id="start">Stadt gründen</button>
+ </div>
+</div>
+
+<div class="modal" id="tutorialModal" style="display:none">
+ <div class="box">
+  <div style="font-size:35px" id="tIcon">📋</div>
+  <h2 id="tTitle">Dein erster Tag</h2>
+  <p id="tText"></p>
+  <div class="steps" id="steps"></div>
+  <button class="primary" id="tNext">Weiter</button>
+ </div>
+</div>
+
+<div class="modal" id="paperModal" style="display:none">
+ <div class="paper">
+  <h2>DER STADT-KURIER</h2>
+  <div class="date" id="paperDate"></div>
+  <div class="headline" id="paperHead"></div>
+  <p id="paperText"></p>
+  <button id="paperClose">Weiter</button>
+ </div>
+</div>
+</div>
+
+<script>
+const grid=document.getElementById('grid');
+const N=13, OWN=7, TILE=62;
+let state={city:'',chief:'',coins:2000,xp:0,level:1,land:7,buildings:[],vehicles:[]};
+let selected=null, preview=null, tutorialStep=0;
+
+const defs={
+ road:{name:'Straße',emoji:'🛣️',cost:35,w:1,h:1,time:0},
+ rescue:{name:'Rettungswache',emoji:'🚑',cost:650,w:2,h:2,time:12},
+ house:{name:'Wohnhaus',emoji:'🏠',cost:220,w:2,h:2,time:8},
+ fire:{name:'Feuerwache',emoji:'🚒',cost:750,w:2,h:2,time:14},
+ police:{name:'Polizei',emoji:'🚓',cost:700,w:2,h:2,time:14},
+ hospital:{name:'Klinik',emoji:'🏥',cost:1000,w:3,h:2,time:22},
+ shop:{name:'Laden',emoji:'🏪',cost:450,w:2,h:2,time:10}
+};
+
+function save(){localStorage.setItem('cityrescue_v1',JSON.stringify(state))}
+function load(){try{const x=JSON.parse(localStorage.getItem('cityrescue_v1'));if(x){state=x;return true}}catch(e){}return false}
+function money(){document.getElementById('coins').textContent=state.coins.toLocaleString('de-DE');document.getElementById('level').textContent=state.level;document.getElementById('cityName').textContent=state.city||'City Rescue';document.getElementById('chiefName').textContent='Chef: '+(state.chief||'–');document.getElementById('xpfill').style.width=(12+(state.xp%50)/50*78)+'%'}
+function toast(s){const e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1500)}
+function tiles(){
+ grid.innerHTML='';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const t=document.createElement('div');t.className='tile '+(x<state.land&&y<state.land?'owned':'locked');
+  t.style.left=(x*TILE)+'px';t.style.top=(y*TILE)+'px';t.dataset.x=x;t.dataset.y=y;
+  t.addEventListener('pointerenter',()=>previewAt(x,y));t.addEventListener('pointerdown',()=>placeAt(x,y));
+  grid.appendChild(t);
+ }
+}
+function occupied(x,y,w,h){return state.buildings.some(b=>!(x+w<=b.x||b.x+b.w<=x||y+h<=b.y||b.y+b.h<=y))}
+function can(x,y,d){return x>=0&&y>=0&&x+d.w<=state.land&&y+d.h<=state.land&&!occupied(x,y,d.w,d.h)}
+function previewAt(x,y){if(!selected)return;const d=defs[selected];preview={x,y};document.querySelectorAll('.tile').forEach(t=>t.classList.remove('preview','bad'));for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){const el=document.querySelector(`.tile[data-x="${xx}"][data-y="${yy}"]`);if(el)el.classList.add(can(x,y,d)?'preview':'bad')}}
+function clearPreview(){document.querySelectorAll('.tile').forEach(t=>t.classList.remove('preview','bad'))}
+function renderBuildings(){
+ document.querySelectorAll('.building').forEach(e=>e.remove());
+ state.buildings.forEach(b=>{
+  const d=defs[b.type],e=document.createElement('div');e.className='building '+(b.done?'':'busy');
+  e.style.left=(b.x*TILE)+'px';e.style.top=(b.y*TILE)+'px';e.style.width=(b.w*TILE)+'px';e.style.height=(b.h*TILE)+'px';
+  const pct=b.done?100:Math.max(3,Math.min(100,(1-(b.readyAt-Date.now())/(d.time*1000))*100));
+  e.innerHTML=`<div class="body"><div class="roof"></div>${d.emoji}</div><div class="label">${b.done?d.name:'Bauphase'}</div>${!b.done?`<div class="progress" style="width:${pct}px"></div>`:''}`;
+  grid.appendChild(e);
+ });
+}
+function buildMenu(){
+ const r=document.getElementById('builds');r.innerHTML='';
+ Object.entries(defs).forEach(([id,d])=>{const b=document.createElement('button');b.className='buildbtn';b.innerHTML=`<div class="emoji">${d.emoji}</div><b>${d.name}</b><small>${d.cost} 🪙</small>`;b.onclick=()=>selectBuild(id);r.appendChild(b)})
+}
+function selectBuild(id){selected=id;clearPreview();toast('👆 Ziehe/halte auf einen Bauplatz');}
+function placeAt(x,y){
+ if(!selected)return;
+ const d=defs[selected];
+ if(!can(x,y,d)){toast('🔴 Hier kann nicht gebaut werden');return}
+ if(state.coins<d.cost){toast('🪙 Nicht genug Münzen');return}
+ state.coins-=d.cost;
+ state.buildings.push({type:selected,x,y,w:d.w,h:d.h,done:d.time===0,readyAt:Date.now()+d.time*1000});
+ const first=selected==='rescue'&&!state.buildings.some(b=>b.type==='rescue'&&b!==state.buildings.at(-1));
+ selected=null;clearPreview();gain(5);save();money();renderBuildings();toast(d.time?'🔨 Bau gestartet':'🏗️ Fertig gebaut');
+ if(tutorialStep===1&&d.name==='Straße') nextTutorial();
+ if(tutorialStep===2&&d.name==='Rettungswache') nextTutorial();
+}
+function gain(n){state.xp+=n;state.level=1+Math.floor(state.xp/50)}
+function expand(){if(state.land>=N){toast('🌟 Du hast die gesamte Karte!');return}if(state.coins<1000){toast('🔒 Ausbau kostet 1.000 🪙');return}state.coins-=1000;state.land=Math.min(N,state.land+2);save();money();tiles();renderBuildings();toast('🌳 Neues Grundstück freigeschaltet!')}
+function center(){grid.style.transform='translate(-50%,-50%) rotateX(56deg) rotateZ(45deg)';toast('🎯 Stadt zentriert')}
+function newspaper(head,text){document.getElementById('paperDate').textContent=new Date().toLocaleDateString('de-DE');document.getElementById('paperHead').textContent=head;document.getElementById('paperText').textContent=text;document.getElementById('paperModal').style.display='flex'}
+function tutorial(){
+ const texts=[
+ ['📋','Dein erster Tag',`Willkommen ${state.chief}. Wir bauen ${state.city} gemeinsam auf. Zuerst brauchst du eine Straße. Tippe unten auf „Straße“ und platziere sie auf deinem Grundstück.`],
+ ['🛣️','Erste Straße',`Sehr gut. Jetzt errichten wir das Herz deiner Stadt: eine Rettungswache. Wähle 🚑 und setze sie auf einen freien Bereich.`],
+ ['🚑','Rettungswache',`Die Wache ist gesetzt. Nach der Bauzeit steht sie bereit. Danach wartet dein erster echter Einsatz auf dich.`],
+ ['🚨','Erster Auftrag',`Deine Leitstelle meldet einen Verkehrsunfall. Öffne den Auftrag oben rechts und schicke deinen ersten RTW los.`]
+ ];
+ const a=texts[tutorialStep]||texts[3];document.getElementById('tIcon').textContent=a[0];document.getElementById('tTitle').textContent=a[1];document.getElementById('tText').textContent=a[2];
+ document.getElementById('steps').innerHTML=texts.map((_,i)=>`<div class="stepdot ${i<=tutorialStep?'on':''}"></div>`).join('');
+ document.getElementById('tutorialModal').style.display='flex';
+ document.getElementById('tNext').textContent=tutorialStep>=3?'Spiel starten':'Weiter';
+}
+function nextTutorial(){if(tutorialStep<3)tutorialStep++;document.getElementById('tutorialModal').style.display='none';if(tutorialStep<3)tutorial();else newspaper('🚑 ERSTER NOTRUF IN '+state.city.toUpperCase(),`Die neue Rettungswache von ${state.city} ist bereit. Leitstellenchef ${state.chief} nimmt den ersten Einsatz an.`)}
+document.getElementById('tNext').onclick=nextTutorial;
+document.getElementById('start').onclick=()=>{
+ state.city=document.getElementById('cityInput').value.trim()||'Rescue City';state.chief=document.getElementById('chiefInput').value.trim()||'Chef';state.coins=2000;state.xp=0;state.level=1;state.land=7;state.buildings=[];save();money();document.getElementById('startModal').style.display='none';
+ newspaper('NEUER CHEF ÜBERNIMMT DIE STADT',`Heute wurde ${state.chief} zum neuen Chef von ${state.city} ernannt. Die Stadt startet mit 2.000 Münzen und einem kleinen Baugebiet. Das Ziel: eine moderne Einsatzstadt aufbauen.`);
+ setTimeout(()=>{tutorialStep=0;tutorial()},700);
+};
+document.getElementById('landBtn').onclick=expand;document.getElementById('centerBtn').onclick=center;
+document.getElementById('news').onclick=()=>newspaper('STADT-KURIER',`Unter der Leitung von ${state.chief||'dem neuen Chef'} wächst ${state.city||'City Rescue'} weiter. Neue Rettungs-, Feuerwehr- und Polizeikräfte werden vorbereitet.`);
+document.getElementById('paperClose').onclick=()=>document.getElementById('paperModal').style.display='none';
+document.getElementById('missionBtn').onclick=()=>{
+ const ready=state.buildings.some(b=>b.type==='rescue'&&b.done);
+ if(!ready){toast('🚑 Baue zuerst die Rettungswache');return}
+ state.coins+=250;gain(20);money();save();toast('🚨 Einsatz abgeschlossen! +250 🪙 +20 XP');
+ document.getElementById('missionText').textContent='Verkehrsunfall abgeschlossen. Neue Einsätze werden freigeschaltet.';
+ newspaper('ERSTER EINSATZ ERFOLGREICH',`Der erste Einsatz der Rettungswache wurde unter Leitung von ${state.chief} erfolgreich beendet. Die Bevölkerung bedankt sich.`);
+};
+document.getElementById('vehiclesTab').onclick=()=>toast('🚑 Fahrzeuge werden mit den nächsten Einsatzstufen freigeschaltet');
+document.getElementById('cityTab').onclick=()=>toast('🏙️ Stadtübersicht kommt mit den nächsten Gebäuden');
+let saved=load();money();tiles();buildMenu();renderBuildings();
+if(saved){document.getElementById('startModal').style.display='none'}else{document.getElementById('startModal').style.display='flex'}
+setInterval(()=>{let changed=false;state.buildings.forEach(b=>{if(!b.done&&Date.now()>=b.readyAt){b.done=true;gain(10);changed=true;toast('🎉 '+defs[b.type].name+' fertig!')}});if(changed){save();money();renderBuildings()}},500);
+</script>
+</body>
+</html>
