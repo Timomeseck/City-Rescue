@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e30613">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>ASB Erste Hilfe – Beta</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --asb-red:#e30613; --asb-red-dark:#b8040f; --asb-yellow:#ffd500;
+  --bg:#f6f6f4; --card:#fff; --text:#1b1b1b; --muted:#6d6d6d;
+  --line:#e6e6e6; --ok:#16803c; --shadow:0 8px 26px rgba(0,0,0,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100vh}
+button,input{font:inherit}
+button{border:0;cursor:pointer}
+.app{max-width:520px;margin:auto;min-height:100vh;background:var(--bg);padding-bottom:86px}
+.topbar{background:var(--asb-red);color:#fff;padding:18px 18px 20px;position:sticky;top:0;z-index:20;box-shadow:0 3px 14px rgba(0,0,0,.14)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:50px;height:50px;border-radius:8px;background:var(--asb-yellow);color:var(--asb-red);display:grid;place-items:center;font-weight:1000;font-size:23px;border:3px solid #fff;letter-spacing:-2px}
+.brand b{font-size:20px;display:block}.brand span{font-size:12px;opacity:.9}
+.screen{display:none;padding:18px}.screen.active{display:block}
+.hero{background:linear-gradient(135deg,#fff 0%,#fff 70%,#fff4ad 100%);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.kicker{color:var(--asb-red);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+h1{font-size:30px;line-height:1.05;margin:7px 0 10px}.hero p{margin:0;color:#505050;line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:13px 16px;font-weight:800}
+.btn.primary{background:var(--asb-red);color:#fff}.btn.yellow{background:var(--asb-yellow);color:#171717}.btn.light{background:#fff;border:1px solid var(--line)}
+.btn.full{width:100%;margin-top:16px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.section-title h2{font-size:18px;margin:0}.section-title button{background:none;color:var(--asb-red);font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;min-height:126px;box-shadow:0 3px 12px rgba(0,0,0,.04);text-align:left}
+.tile .icon{font-size:27px}.tile b{display:block;margin-top:8px;font-size:15px}.tile small{display:block;color:var(--muted);margin-top:5px;line-height:1.3}
+.course{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 3px 12px rgba(0,0,0,.04)}
+.progress{height:9px;background:#ececec;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--asb-red);border-radius:20px}
+.progress-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:7px 0 8px}
+.chapter{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);padding:14px;border-radius:15px;margin-bottom:9px}
+.chapter .check{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#eee}.chapter.done .check{background:#e8f6ed;color:var(--ok)}
+.chapter b{font-size:14px}.chapter small{display:block;color:var(--muted);margin-top:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:18px}.card p{line-height:1.5;color:#4f4f4f}
+.search{width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:#fff;outline:none}
+.ref-item{padding:15px 0;border-bottom:1px solid var(--line)}.ref-item:last-child{border-bottom:0}
+.ref-item b{font-size:16px}.ref-item p{margin:6px 0 0;color:#555;line-height:1.4}
+.quiz-opt{width:100%;padding:15px;text-align:left;background:#fff;border:2px solid #e4e4e4;border-radius:14px;margin-top:9px;font-weight:700}
+.quiz-opt.correct{border-color:var(--ok);background:#effaf2}.quiz-opt.wrong{border-color:var(--asb-red);background:#fff0f1}
+.feedback{margin-top:12px;padding:13px;border-radius:13px;background:#f4f4f4;line-height:1.4}
+.result{border-radius:22px;padding:24px;text-align:center;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.result .big{font-size:48px;font-weight:1000;color:var(--asb-red)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:74px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{background:none;color:#777;font-size:11px;font-weight:700}.nav button span{display:block;font-size:21px;margin-bottom:3px}.nav button.active{color:var(--asb-red)}
+.back{background:none;color:var(--asb-red);font-weight:800;padding:0;margin-bottom:14px}
+.badge{display:inline-block;background:#fff1b2;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800}
+.list-btn{width:100%;background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;text-align:left;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.notice{background:#fff8cc;border-left:5px solid var(--asb-yellow);padding:13px;border-radius:12px;line-height:1.4}
+.footer-note{font-size:11px;color:#777;text-align:center;padding:18px 5px}
+@media(min-width:700px){body{background:#ddd}.app{box-shadow:0 0 40px rgba(0,0,0,.12)}}
+
+.timer-card{background:#1b1b1b;color:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.timer-status{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.timer-label{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.timer-value{font-size:36px;font-weight:1000;letter-spacing:.03em;margin:4px 0}
+.timer-sub{font-size:13px;opacity:.82}
+.timer-actions{display:flex;gap:8px;margin-top:12px}.timer-actions .btn{flex:1}
+.schedule-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px}
+.schedule-row:last-child{border-bottom:0}
+.asb-data{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.asb-data .mini{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}
+.asb-data .mini b{display:block;font-size:13px;margin-bottom:4px}.asb-data .mini span{font-size:12px;color:#666;line-height:1.35}
+@media(max-width:390px){.asb-data{grid-template-columns:1fr}.timer-value{font-size:31px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">ASB</div>
+    <div><b>Erste Hilfe</b><span>Wir helfen hier und jetzt.</span></div>
+  </div>
+</header>
+
+<main>
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="kicker">Deine digitale Erste-Hilfe-Begleitung</div>
+    <h1>Lernen. Üben. Helfen.</h1>
+    <p>Alles Wichtige aus deinem Erste-Hilfe-Kurs – verständlich, interaktiv und später jederzeit zum Nachschlagen.</p>
+    <button class="btn primary full" onclick="openCourse()">▶ Kurs starten</button>
+  </div>
+
+  <div class="section-title"><h2>Dein aktueller Kurs</h2><span class="badge">BETA</span></div>
+  <div class="course">
+    <b>Erste-Hilfe-Grundausbildung</b>
+    <p style="margin:5px 0 12px;color:#666">ASB Leine-Weser · 9 Unterrichtseinheiten · Timer: 8:00 h</p>
+    <div class="progress-row"><span>Fortschritt</span><b id="homeProgress">0 %</b></div>
+    <div class="progress"><i id="homeBar" style="width:0%"></i></div>
+    <button class="btn yellow full" onclick="openCourse()">Weiterlernen</button>
+  </div>
+
+  <div class="section-title"><h2>Schnellzugriff</h2></div>
+  <div class="grid">
+    <button class="tile" onclick="showScreen('reference')"><div class="icon">📖</div><b>Erste Hilfe</b><small>Jederzeit nachschlagen</small></button>
+    <button class="tile" onclick="showScreen('practice')"><div class="icon">🧩</div><b>Rätseln & Üben</b><small>Situationen spielerisch lösen</small></button>
+    <button class="tile" onclick="showQuiz()"><div class="icon">🧠</div><b>Quiz</b><small>Teste dein Wissen</small></button>
+    <button class="tile" onclick="showScreen('courses')"><div class="icon">📅</div><b>Kurse</b><small>Später direkt buchbar</small></button>
+  </div>
+</section>
+
+<section id="course" class="screen">
+  <button class="back" onclick="showScreen('home')">‹ Zur Startseite</button>
+  <div class="section-title"><h2>Dein Erste-Hilfe-Kurs</h2><span id="coursePct" class="badge">0 %</span></div>
+
+  <div class="timer-card">
+    <div class="timer-status">
+      <div>
+        <div class="timer-label">Kurs-Timer · Demo</div>
+        <div class="timer-value" id="timerValue">08:00:00</div>
+        <div class="timer-sub" id="timerStatus">Kurs noch nicht gestartet</div>
+      </div>
+      <div style="font-size:34px">⏱️</div>
+    </div>
+    <div class="schedule-row"><span>Mittagspause</span><b>12:00 – 12:40</b></div>
+    <div class="schedule-row"><span>Kursdauer</span><b>8:00 h Lernzeit</b></div>
+    <div class="timer-actions">
+      <button class="btn primary" onclick="startCourseTimer()">▶ Start</button>
+      <button class="btn light" onclick="pauseCourseTimer()">⏸ Pause</button>
+      <button class="btn light" onclick="resetCourseTimer()">↺ Reset</button>
+    </div>
+  </div>
+  <div class="progress"><i id="courseBar" style="width:0%"></i></div>
+  <p style="color:#666;font-size:13px">Bearbeite die Kapitel in deinem Tempo. Nach jedem Abschnitt gibt es eine kurze Übung.</p>
+  <div id="chapterList"></div>
+  <button class="btn primary full" onclick="showQuiz()">🧠 Abschlussquiz starten</button>
+</section>
+
+<section id="lesson" class="screen">
+  <button class="back" onclick="openCourse()">‹ Zurück zum Kurs</button>
+  <div class="card">
+    <div class="kicker" id="lessonKicker">Kapitel</div>
+    <h2 id="lessonTitle">Kapitel</h2>
+    <div id="lessonBody"></div>
+  </div>
+  <button class="btn primary full" id="lessonNext">Abschnitt abschließen</button>
+</section>
+
+<section id="practice" class="screen">
+  <div class="section-title"><h2>🧩 Rätseln & Üben</h2></div>
+  <div class="card">
+    <div class="kicker">Was würdest du tun?</div>
+    <h3>Verkehrsunfall – was kommt zuerst?</h3>
+    <p>Du kommst zu einem Unfall. Eine Person liegt neben einem Fahrzeug. Was ist dein erster Schritt?</p>
+    <div id="practiceOptions">
+      <button class="quiz-opt" onclick="practiceAnswer(this,false)">Die Person sofort aufrichten</button>
+      <button class="quiz-opt" onclick="practiceAnswer(this,true)">Eigenschutz beachten und die Situation überblicken</button>
+      <button class="quiz-opt" onclick="practiceAnswer(this,false)">Erst einmal ein Foto machen</button>
+    </div>
+    <div id="practiceFeedback"></div>
+  </div>
+  <div class="card">
+    <div class="kicker">Reihenfolge</div>
+    <h3>Dein nächster Schritt</h3>
+    <p>Ordne gedanklich: <b>Prüfen – Handeln – Hilfe holen</b>. In der echten Situation zählt vor allem: Gefahren erkennen, Hilfe organisieren und lebensrettende Maßnahmen beginnen.</p>
+    <button class="btn yellow full" onclick="alert('Beta-Übung: Weitere Sortieraufgaben werden hier ergänzt.')">Übung starten</button>
+  </div>
+</section>
+
+<section id="quiz" class="screen">
+  <button class="back" onclick="showScreen('home')">‹ Zur Startseite</button>
+  <div class="section-title"><h2>🧠 Abschlussquiz</h2><span id="quizCounter" class="badge">1 / 5</span></div>
+  <div class="progress"><i id="quizBar" style="width:20%"></i></div>
+  <div id="quizCard" class="card"></div>
+</section>
+
+<section id="result" class="screen">
+  <div class="result">
+    <div class="kicker">Kursabschluss</div>
+    <div class="big" id="resultScore">0/5</div>
+    <h2 id="resultTitle">Noch nicht bestanden</h2>
+    <p id="resultText">Du kannst das Quiz direkt wiederholen.</p>
+    <button class="btn primary full" onclick="showQuiz()">Quiz wiederholen</button>
+    <button class="btn light full" onclick="showScreen('home')">Zur Startseite</button>
+  </div>
+</section>
+
+<section id="reference" class="screen">
+  <div class="section-title"><h2>📖 Erste Hilfe nachschlagen</h2></div>
+  <input id="refSearch" class="search" placeholder="z. B. Schlaganfall, Nasenbluten, Verschlucken" oninput="renderRefs()">
+  <div id="refList" class="card" style="margin-top:12px"></div>
+  <div class="notice">Hinweis: Diese Beta enthält vereinfachte Demo-Inhalte. Für den produktiven Einsatz müssen die Inhalte mit den aktuellen ASB-Unterlagen und fachlichen Vorgaben abgestimmt werden.</div>
+</section>
+
+<section id="courses" class="screen">
+  <div class="section-title"><h2>📅 Kurse</h2><span class="badge">ASB LEINE-WESER</span></div>
+  <div class="card">
+    <h3>ASB Leine-Weser · echte öffentliche Kursdaten</h3>
+    <p>Die folgenden Angaben stammen aus dem öffentlichen ASB-Leine-Weser-Kursangebot. Für eine produktive App sollten die Daten später direkt über eine offizielle Schnittstelle aktualisiert werden.</p>
+    <div class="asb-data">
+      <div class="mini"><b>Grundausbildung</b><span>9 Unterrichtseinheiten</span></div>
+      <div class="mini"><b>Fortbildung</b><span>9 Unterrichtseinheiten</span></div>
+      <div class="mini"><b>Kinder</b><span>8 Unterrichtseinheiten</span></div>
+      <div class="mini"><b>Gebühr</b><span>60 € laut aktuellem Flyer</span></div>
+      <div class="mini"><b>Barsinghausen</b><span>ASB-Bahnhof, Berliner Straße 8</span></div>
+      <div class="mini"><b>Stadthagen</b><span>St. Annen 38</span></div>
+    </div>
+    <button class="btn primary full" onclick="window.open('https://register.kispro.de/asbleineweser','_blank')">🔗 Offizielle Kursbuchung öffnen</button>
+  </div>
+  <button class="list-btn"><span><b>Erste-Hilfe-Grundausbildung</b><br><small>9 Unterrichtseinheiten</small></span><b>›</b></button>
+  <button class="list-btn"><span><b>Erste-Hilfe-Fortbildung</b><br><small>9 Unterrichtseinheiten</small></span><b>›</b></button>
+  <button class="list-btn"><span><b>Erste Hilfe bei Kindernotfällen</b><br><small>8 Unterrichtseinheiten</small></span><b>›</b></button>
+</section>
+
+<section id="profile" class="screen">
+  <div class="section-title"><h2>👤 Mein Bereich</h2><span class="badge">DEMO</span></div>
+  <div class="card">
+    <h3>Timo</h3>
+    <p>Demo-Profil für die Beta. Später können hier echte ASB-Kontodaten, gebuchte Kurse, Teilnahmebescheinigungen und Lernfortschritte angezeigt werden.</p>
+  </div>
+  <div class="card">
+    <h3>📘 Mein Handbuch</h3>
+    <p>Hier ist der Platz für das digitale ASB-Erste-Hilfe-Handbuch bzw. ASB-freigegebene digitale Inhalte.</p>
+    <button class="btn yellow full" onclick="alert('Beta-Platzhalter: offizielles Handbuch wird hier nach Freigabe eingebunden.')">Handbuch öffnen</button>
+  </div>
+  <div class="card">
+    <h3>Meine Kurse</h3>
+    <p>Keine echte Kontenanbindung in dieser Beta.</p>
+  </div>
+  <div class="footer-note">ASB Erste Hilfe · persönliche Beta/Demo · öffentliche ASB-Kursdaten, Inhalte noch Demo</div>
+</section>
+</main>
+
+<nav class="nav">
+  <button class="active" data-screen="home" onclick="showScreen('home')"><span>⌂</span>Start</button>
+  <button data-screen="course" onclick="openCourse()"><span>📚</span>Kurs</button>
+  <button data-screen="practice" onclick="showScreen('practice')"><span>🧩</span>Üben</button>
+  <button data-screen="profile" onclick="showScreen('profile')"><span>👤</span>Mein Bereich</button>
+</nav>
+</div>
+
+<script>
+const chapters=[
+ {t:"Grundlagen der Ersten Hilfe",d:"Was bedeutet Erste Hilfe? Ruhe bewahren, Eigenschutz beachten und Hilfe organisieren.",body:"<p>Erste Hilfe bedeutet, bis zum Eintreffen professioneller Hilfe sinnvoll zu handeln. Wichtig sind Eigenschutz, das Erkennen lebensbedrohlicher Situationen und das Einleiten geeigneter Maßnahmen.</p><div class='notice'><b>Merksatz:</b> Nicht perfekt helfen – überhaupt helfen.</div>"},
+ {t:"Notruf 112",d:"Wann und wie du den Rettungsdienst alarmierst.",body:"<p>Bei einem medizinischen Notfall kann über <b>112</b> professionelle Hilfe alarmiert werden. Beschreibe ruhig, was passiert ist, wo du bist und wie viele Personen betroffen sind.</p>"},
+ {t:"Bewusstlosigkeit",d:"Bewusstsein und Atmung beurteilen.",body:"<p>Eine bewusstlose Person braucht eine rasche Beurteilung. Prüfe Reaktion und Atmung und veranlasse bei Bedarf den Notruf. Bei vorhandener normaler Atmung sind geeignete Maßnahmen zur Sicherung der Atemwege wichtig.</p>"},
+ {t:"Herzstillstand & Reanimation",d:"Herzdruckmassage und AED.",body:"<p>Bei fehlender normaler Atmung zählt jede Sekunde. Notruf veranlassen, mit Wiederbelebungsmaßnahmen beginnen und einen AED einsetzen, sobald verfügbar.</p><div class='notice'><b>Praxis:</b> Die korrekte Durchführung muss im Kurs praktisch geübt werden.</div>"},
+ {t:"Verletzungen & Blutungen",d:"Wunden, Blutungen und weitere Verletzungen.",body:"<p>Starke Blutungen müssen zügig versorgt werden. Eigenschutz beachten, Blutung mit geeigneten Maßnahmen kontrollieren und bei schweren Verletzungen professionelle Hilfe hinzuziehen.</p>"},
+ {t:"Abschluss & Alltag",d:"Erste Hilfe im echten Leben anwenden.",body:"<p>Du hast die wichtigsten Grundlagen kennengelernt. Im Ernstfall: ruhig bleiben, Eigenschutz beachten, Hilfe holen und handeln.</p>"}
+];
+let completed=JSON.parse(localStorage.getItem('asb_completed')||'[]');
+let currentLesson=0, quizIndex=0, quizScore=0;
+const quiz=[
+ {q:"Welche Nummer erreichst du für den Rettungsdienst?",o:["110","112","116117"],a:1,e:"112 ist die Notrufnummer für Feuerwehr und Rettungsdienst."},
+ {q:"Was ist bei einem Notfall grundsätzlich wichtig?",o:["Eigenschutz beachten","Erst filmen","Nichts tun"],a:0,e:"Eigenschutz verhindert, dass du selbst zur betroffenen Person wirst."},
+ {q:"Was machst du bei fehlender normaler Atmung?",o:["Warten","Notruf veranlassen und Wiederbelebung beginnen","Wasser geben"],a:1,e:"Bei fehlender normaler Atmung sind schnelle Hilfe und Reanimation entscheidend."},
+ {q:"Wofür kann ein AED eingesetzt werden?",o:["Zur automatisierten Unterstützung bei der Reanimation","Nur bei kleinen Wunden","Zum Messen der Körpertemperatur"],a:0,e:"Ein AED analysiert den Herzrhythmus und gibt bei entsprechender Indikation eine Schockempfehlung."},
+ {q:"Was ist eine gute Grundregel der Ersten Hilfe?",o:["Nur Fachpersonal darf helfen","Lieber helfen als nichts tun","Erst auf Social Media posten"],a:1,e:"Jede sinnvolle Hilfe kann wertvolle Zeit überbrücken."}
+];
+
+function showScreen(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openCourse(){renderChapters();showScreen('course')}
+function renderChapters(){
+ const el=document.getElementById('chapterList'); el.innerHTML='';
+ chapters.forEach((c,i)=>{
+  const done=completed.includes(i);
+  el.innerHTML+=`<button class="chapter ${done?'done':''}" onclick="openLesson(${i})"><span class="check">${done?'✓':'○'}</span><span><b>${i+1}. ${c.t}</b><small>${c.d}</small></span><span style="margin-left:auto">›</span></button>`;
+ });
+ updateProgress();
+}
+function updateProgress(){
+ const p=Math.round(completed.length/chapters.length*100);
+ document.getElementById('homeProgress').textContent=p+' %';
+ document.getElementById('homeBar').style.width=p+'%';
+ document.getElementById('coursePct').textContent=p+' %';
+ document.getElementById('courseBar').style.width=p+'%';
+}
+function openLesson(i){
+ currentLesson=i; const c=chapters[i];
+ document.getElementById('lessonKicker').textContent=`Kapitel ${i+1} von ${chapters.length}`;
+ document.getElementById('lessonTitle').textContent=c.t;
+ document.getElementById('lessonBody').innerHTML=`<p style="color:#666">${c.d}</p>${c.body}`;
+ document.getElementById('lessonNext').textContent=completed.includes(i)?'Bereits abgeschlossen ✓':'Abschnitt abschließen';
+ document.getElementById('lessonNext').onclick=()=>{ if(!completed.includes(i)){completed.push(i);completed.sort((a,b)=>a-b);localStorage.setItem('asb_completed',JSON.stringify(completed));} openCourse(); };
+ showScreen('lesson');
+}
+function showQuiz(){quizIndex=0;quizScore=0;renderQuiz();showScreen('quiz')}
+function renderQuiz(){
+ const q=quiz[quizIndex];
+ document.getElementById('quizCounter').textContent=`${quizIndex+1} / ${quiz.length}`;
+ document.getElementById('quizBar').style.width=((quizIndex+1)/quiz.length*100)+'%';
+ document.getElementById('quizCard').innerHTML=`<div class="kicker">Frage ${quizIndex+1}</div><h3>${q.q}</h3><div id="opts">${q.o.map((x,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i},this)">${x}</button>`).join('')}</div><div id="quizFeedback"></div>`;
+}
+function answerQuiz(i,btn){
+ document.querySelectorAll('#opts .quiz-opt').forEach(b=>b.disabled=true);
+ const q=quiz[quizIndex], ok=i===q.a; btn.classList.add(ok?'correct':'wrong'); if(ok)quizScore++;
+ document.getElementById('quizFeedback').innerHTML=`<div class="feedback"><b>${ok?'Richtig!':'Nicht ganz.'}</b><br>${q.e}</div><button class="btn primary full" style="margin-top:12px" onclick="${quizIndex<quiz.length-1?'nextQuiz()':'finishQuiz()'}">${quizIndex<quiz.length-1?'Nächste Frage':'Ergebnis anzeigen'}</button>`;
+}
+function nextQuiz(){quizIndex++;renderQuiz()}
+function finishQuiz(){
+ const passed=quizScore>=4;
+ document.getElementById('resultScore').textContent=`${quizScore}/${quiz.length}`;
+ document.getElementById('resultTitle').textContent=passed?'BESTANDEN ✓':'NOCH NICHT BESTANDEN';
+ document.getElementById('resultText').textContent=passed?'Stark! Du hast den Beta-Abschlusstest bestanden.':'Kein Problem – wiederhole die Fragen und versuche es erneut.';
+ showScreen('result');
+}
+function practiceAnswer(btn,ok){
+ document.querySelectorAll('#practiceOptions .quiz-opt').forEach(b=>b.disabled=true);
+ btn.classList.add(ok?'correct':'wrong');
+ document.getElementById('practiceFeedback').innerHTML=`<div class="feedback"><b>${ok?'Richtig!':'Nicht ganz.'}</b><br>${ok?'Eigenschutz und Überblick stehen am Anfang. Danach kann die Hilfe organisiert und gezielt gehandelt werden.':'Denke zuerst an Eigenschutz und die Lagebeurteilung.'}</div>`;
+}
+const refs=[
+ ['Schlaganfall','Typische Zeichen können plötzlich auftretende Sprachstörungen, Lähmungserscheinungen oder hängende Mundwinkel sein. Sofortige professionelle Hilfe ist wichtig.'],
+ ['Nasenbluten','Betroffene Person aufrecht sitzen lassen und nach vorne beugen. Bei anhaltender oder starker Blutung medizinische Hilfe veranlassen.'],
+ ['Verschlucken','Bei schwerer Atemwegsverlegung sind die im Erste-Hilfe-Kurs erlernten Maßnahmen entscheidend. Bei Bewusstlosigkeit Notruf und Wiederbelebungsmaßnahmen einleiten.'],
+ ['Herzstillstand','Fehlt die normale Atmung, sofort Hilfe organisieren und mit Wiederbelebungsmaßnahmen beginnen. AED nutzen, sobald verfügbar.'],
+ ['Bewusstlosigkeit','Reaktion und normale Atmung prüfen. Bei vorhandener normaler Atmung geeignete Maßnahmen zur Atemwegssicherung und Überwachung einleiten.'],
+ ['Starke Blutung','Eigenschutz beachten und die Blutung schnellstmöglich mit geeigneten Maßnahmen kontrollieren. Bei schweren Blutungen 112.']
+];
+
+// -----------------------------
+// Kurs-Timer (Demo)
+// 8:00 h aktive Lernzeit, Mittagspause 12:00–12:40.
+// Der Timer läuft automatisch nicht weiter, wenn das Pausenfenster erreicht ist.
+// -----------------------------
+const TIMER_TOTAL = 8 * 60 * 60;
+const BREAK_START = "12:00";
+const BREAK_END = "12:40";
+let timerState = JSON.parse(localStorage.getItem('asb_timer') || '{"running":false,"activeSeconds":0,"lastTick":null}');
+let timerInterval = null;
+
+function isLunchBreak(now=new Date()){
+  const m = now.getHours()*60 + now.getMinutes();
+  return m >= 12*60 && m < 12*60+40;
+}
+function fmtTime(sec){
+  sec=Math.max(0,Math.floor(sec));
+  const h=String(Math.floor(sec/3600)).padStart(2,'0');
+  const m=String(Math.floor((sec%3600)/60)).padStart(2,'0');
+  const s=String(sec%60).padStart(2,'0');
+  return `${h}:${m}:${s}`;
+}
+function saveTimer(){ localStorage.setItem('asb_timer', JSON.stringify(timerState)); }
+function tickCourseTimer(){
+  const now=new Date();
+  if(timerState.running){
+    if(!timerState.lastTick) timerState.lastTick=now.toISOString();
+    const last=new Date(timerState.lastTick);
+    const delta=Math.max(0, Math.min(5, (now-last)/1000));
+    if(isLunchBreak(now)){
+      timerState.lastTick=now.toISOString();
+      timerState.breaking=true;
+    }else{
+      timerState.activeSeconds=Math.min(TIMER_TOTAL, timerState.activeSeconds+delta);
+      timerState.lastTick=now.toISOString();
+      timerState.breaking=false;
+    }
+    if(timerState.activeSeconds>=TIMER_TOTAL){
+      timerState.running=false;
+      timerState.finished=true;
+    }
+    saveTimer();
+  }
+  renderTimer();
+}
+function renderTimer(){
+  const v=document.getElementById('timerValue');
+  const s=document.getElementById('timerStatus');
+  if(!v||!s)return;
+  const remaining=Math.max(0,TIMER_TOTAL-timerState.activeSeconds);
+  v.textContent=fmtTime(remaining);
+  const now=new Date();
+  if(timerState.finished){s.textContent='🎉 Kurszeit vollständig absolviert';}
+  else if(isLunchBreak(now)){s.textContent='🍽️ Mittagspause · 12:00–12:40';}
+  else if(timerState.running){s.textContent='🟢 Kurs läuft · Lernzeit wird gezählt';}
+  else if(timerState.activeSeconds>0){s.textContent='⏸️ Timer pausiert';}
+  else{s.textContent='Kurs noch nicht gestartet';}
+}
+function startCourseTimer(){
+  if(timerState.finished)return;
+  timerState.running=true;
+  timerState.lastTick=new Date().toISOString();
+  saveTimer();
+  clearInterval(timerInterval);
+  timerInterval=setInterval(tickCourseTimer,1000);
+  renderTimer();
+}
+function pauseCourseTimer(){
+  timerState.running=false;
+  timerState.lastTick=null;
+  saveTimer();
+  renderTimer();
+}
+function resetCourseTimer(){
+  timerState={running:false,activeSeconds:0,lastTick:null,breaking:false,finished:false};
+  saveTimer();
+  renderTimer();
+}
+(function initTimer(){
+  if(timerState.running){
+    clearInterval(timerInterval);
+    timerInterval=setInterval(tickCourseTimer,1000);
+  }
+  renderTimer();
+})();
+
+function renderRefs(){
+ const q=(document.getElementById('refSearch').value||'').toLowerCase();
+ const arr=refs.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(q));
+ document.getElementById('refList').innerHTML=arr.map(x=>`<div class="ref-item"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('') || '<p style="color:#666">Kein Eintrag gefunden.</p>';
+}
+renderRefs();updateProgress();
+
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{})); }
+</script>
+</body>
+</html>
